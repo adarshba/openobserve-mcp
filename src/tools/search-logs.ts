@@ -17,12 +17,6 @@ function decodeCursor(encoded: string): PaginationCursor {
   return JSON.parse(Buffer.from(encoded, "base64").toString("utf-8"));
 }
 
-/**
- * Create a handler that searches logs across instances using an automatically selected strategy.
- * @param pool - Instance pool used to resolve target instances by ID.
- * @param cache - Cache for storing and retrieving `SearchLogsResult` objects.
- * @returns An async handler that accepts a search-logs input and returns aggregated query results.
- */
 export function createSearchLogsHandler(pool: InstancePool, cache: QueryCache<SearchLogsResult>) {
   return async (input: z.infer<typeof SearchLogsInputSchema>): Promise<SearchLogsResult> => {
     const startTime = parseTime(input.startTime);

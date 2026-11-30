@@ -13,11 +13,6 @@ function toMetadata(inst: O2Instance) {
   };
 }
 
-/**
- * Create a handler that lists configured OpenObserve instances with optional tag and capability filters.
- * @param pool - Instance pool to query for registered instances.
- * @returns An async handler that accepts a list-instances input and returns filtered instance metadata.
- */
 export function createListInstancesHandler(pool: InstancePool) {
   return async (input: z.infer<typeof ListInstancesInputSchema>) => {
     let instances =

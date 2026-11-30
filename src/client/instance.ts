@@ -2,9 +2,6 @@ import type { ResolvedInstance } from "$types";
 import { QueryResponseSchema, StreamSchemaResponseSchema, StreamsResponseSchema } from "$schema";
 import type { LogQuery, QueryResult, StreamFieldInfo, StreamInfo } from "$types";
 
-/**
- * HTTP client for a single OpenObserve instance, exposing log query and stream operations.
- */
 export class O2Instance {
   readonly id: string;
   readonly name: string;
@@ -15,10 +12,6 @@ export class O2Instance {
   private readonly defaultOrg: string;
   private readonly defaultTimeout: number;
 
-  /**
-   * Construct an O2Instance from a resolved instance configuration.
-   * @param config - Resolved instance settings including URL, auth token, and defaults.
-   */
   constructor(config: ResolvedInstance) {
     this.id = config.id;
     this.name = config.name;
@@ -30,13 +23,6 @@ export class O2Instance {
     this.defaultTimeout = config.defaults.timeout;
   }
 
-  /**
-   * Execute a SQL log query against the instance search endpoint.
-   * @param query - Query parameters including SQL, time range, pagination, and flags.
-   * @param org - Organisation slug; falls back to the instance default when omitted.
-   * @returns Parsed query result with hits, totals, and timing.
-   * @throws When the HTTP response is not OK.
-   */
   async queryLogs(query: LogQuery, org?: string): Promise<QueryResult> {
     const endpoint = `${this.url}/api/${org ?? this.defaultOrg}/_search`;
 
@@ -77,12 +63,6 @@ export class O2Instance {
     };
   }
 
-  /**
-   * List all streams available in the given organisation.
-   * @param org - Organisation slug; falls back to the instance default when omitted.
-   * @returns Array of stream metadata including name, type, and storage statistics.
-   * @throws When the HTTP response is not OK.
-   */
   async listStreams(org?: string): Promise<StreamInfo[]> {
     const endpoint = `${this.url}/api/${org ?? this.defaultOrg}/streams`;
 
@@ -111,13 +91,6 @@ export class O2Instance {
     }));
   }
 
-  /**
-   * Fetch the field schema for a named stream.
-   * @param stream - Stream name whose schema to retrieve.
-   * @param org - Organisation slug; falls back to the instance default when omitted.
-   * @returns Array of field descriptors with name and type.
-   * @throws When the HTTP response is not OK.
-   */
   async getStreamSchema(stream: string, org?: string): Promise<StreamFieldInfo[]> {
     const endpoint = `${this.url}/api/${org ?? this.defaultOrg}/streams/${encodeURIComponent(stream)}/schema`;
 
@@ -138,15 +111,6 @@ export class O2Instance {
     return parsed.schema.map((f) => ({ name: f.name, type: f.type }));
   }
 
-  /**
-   * Fetch log records surrounding a specific timestamp in a stream.
-   * @param stream - Stream name to query.
-   * @param timestampMs - Anchor timestamp in milliseconds.
-   * @param size - Total number of records to return around the anchor.
-   * @param org - Organisation slug; falls back to the instance default when omitted.
-   * @returns Query result containing the surrounding log records.
-   * @throws When the HTTP response is not OK.
-   */
   async getLogsAround(stream: string, timestampMs: number, size: number, org?: string): Promise<QueryResult> {
     const endpoint = `${this.url}/api/${org ?? this.defaultOrg}/${encodeURIComponent(stream)}/_around`;
     const params = new URLSearchParams({
@@ -178,12 +142,6 @@ export class O2Instance {
     };
   }
 
-  /**
-   * Return the field names available in a stream, or an empty array on error.
-   * @param stream - Stream name to inspect.
-   * @param org - Organisation slug; falls back to the instance default when omitted.
-   * @returns Array of field name strings; empty when the schema cannot be retrieved.
-   */
   async getStreamFields(stream: string, org?: string): Promise<string[]> {
     try {
       const schema = await this.getStreamSchema(stream, org);
@@ -193,10 +151,6 @@ export class O2Instance {
     }
   }
 
-  /**
-   * Perform a liveness check against the instance health endpoint.
-   * @returns `true` when the instance responds with an OK status, `false` otherwise.
-   */
   async healthCheck(): Promise<boolean> {
     try {
       const endpoint = `${this.url}/healthz`;

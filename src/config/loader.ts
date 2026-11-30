@@ -2,12 +2,6 @@ import { existsSync, readFileSync } from "node:fs";
 import { ServerConfigSchema } from "./schema.js";
 import type { ConfigResolutionResult, OptionalAuthToken, ResolvedInstance } from "$types";
 
-/**
- * Parse and validate a JSON configuration string, resolving auth tokens from environment variables.
- * @param configString - Raw JSON string conforming to the server configuration schema.
- * @returns Resolved configuration and any non-fatal warnings.
- * @throws When the JSON is malformed, fails schema validation, or no instances resolve successfully.
- */
 export function loadConfigFromString(configString: string): ConfigResolutionResult {
   let parsed: unknown;
   try {
@@ -61,17 +55,12 @@ function resolveInstances(serverConfig: ReturnType<typeof ServerConfigSchema.par
       instances,
       batching: serverConfig.batching,
       caching: serverConfig.caching,
+      codeMode: serverConfig.codeMode,
     },
     warnings,
   };
 }
 
-/**
- * Read a configuration file from disk and resolve it via `loadConfigFromString`.
- * @param configPath - Absolute or relative path to the JSON configuration file.
- * @returns Resolved configuration and any non-fatal warnings.
- * @throws When the file does not exist, cannot be read, or fails validation.
- */
 export function loadConfig(configPath: string): ConfigResolutionResult {
   if (!existsSync(configPath)) {
     throw new Error(`Configuration file not found: ${configPath}`);

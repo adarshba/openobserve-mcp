@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const QueryResponseSchema = z.object({
   took: z.number().default(0),
-  hits: z.array(z.record(z.unknown())).default([]),
+  hits: z.array(z.record(z.string(), z.unknown())).default([]),
   total: z.number().default(0),
   from: z.number().default(0),
   size: z.number().default(0),
@@ -44,9 +44,9 @@ export const InstanceDefaultsSchema = z.object({
 export const InstanceConfigSchema = z.object({
   id: z.string(),
   name: z.string(),
-  url: z.string().url(),
+  url: z.url(),
   auth: AuthConfigSchema,
-  defaults: InstanceDefaultsSchema.default({}),
+  defaults: InstanceDefaultsSchema.prefault({}),
   capabilities: z
     .array(z.enum(["logs", "traces", "metrics"]))
     .default(["logs"]),
@@ -65,11 +65,19 @@ export const CachingConfigSchema = z.object({
   maxSize: z.number().default(1000),
 });
 
+export const CodeModeConfigSchema = z.object({
+  enabled: z.boolean().default(false),
+  timeout: z.number().default(30000),
+  memoryLimit: z.number().min(16 * 1024 * 1024).default(64 * 1024 * 1024),
+  maxCalls: z.number().default(50),
+});
+
 export const ServerConfigSchema = z.object({
   version: z.string().default("1.0.0"),
   instances: z.array(InstanceConfigSchema).min(1),
-  batching: BatchingConfigSchema.default({}),
-  caching: CachingConfigSchema.default({}),
+  batching: BatchingConfigSchema.prefault({}),
+  caching: CachingConfigSchema.prefault({}),
+  codeMode: CodeModeConfigSchema.prefault({}),
 });
 
 export const SearchLogsInputSchema = z.object({
@@ -122,4 +130,8 @@ export const ListInstancesInputSchema = z.object({
 
 export const ListStreamsInputSchema = z.object({
   instances: z.array(z.string()).min(1).describe("Instance IDs to query"),
+});
+
+export const RunScriptInputSchema = z.object({
+  code: z.string().min(1).describe("Body of an async JavaScript function; return a JSON-serialisable value"),
 });

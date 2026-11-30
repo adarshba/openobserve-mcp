@@ -2,6 +2,7 @@ export type {
   OptionalAuthToken,
   CachingConfig,
   BatchingConfig,
+  CodeModeConfig,
   ResolvedInstance,
   ResolvedConfig,
   ConfigResolutionResult,

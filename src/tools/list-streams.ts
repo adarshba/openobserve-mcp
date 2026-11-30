@@ -3,11 +3,6 @@ import type { InstancePool } from "../client/pool.js";
 import type { InstanceStreamsResult } from "$types";
 import { ListStreamsInputSchema } from "$schema";
 
-/**
- * Create a handler that lists all streams available on the specified instances in parallel.
- * @param pool - Instance pool used to resolve target instances by ID.
- * @returns An async handler that accepts a list-streams input and returns per-instance stream listings.
- */
 export function createListStreamsHandler(pool: InstancePool) {
   return async (
     input: z.infer<typeof ListStreamsInputSchema>,

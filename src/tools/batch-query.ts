@@ -4,7 +4,7 @@ import type { BatchingConfig, BatchQueryResult } from "$types";
 import { BatchQueryInputSchema } from "$schema";
 import { parseTime } from "../utils/time.js";
 
-function makeSemaphore(max: number) {
+export function makeSemaphore(max: number) {
   let active = 0;
   const queue: Array<() => void> = [];
 
@@ -62,12 +62,6 @@ async function executeQuery(
   }
 }
 
-/**
- * Create a handler that executes multiple log queries in parallel with concurrency limiting.
- * @param pool - Instance pool used to resolve query targets by ID.
- * @param config - Batching configuration controlling maximum concurrent queries.
- * @returns An async handler that accepts a batch query input and returns all results.
- */
 export function createBatchQueryHandler(pool: InstancePool, config: BatchingConfig) {
   const acquire = makeSemaphore(config.maxConcurrent);
 
