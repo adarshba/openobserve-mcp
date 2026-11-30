@@ -1,7 +1,6 @@
 import type { O2Instance } from "../../client/instance.js";
 import type { InstanceQueryResult } from "$types";
-
-const RAW_CAP = 200;
+import { RAW_CAP } from "$constants";
 
 export async function runRawStrategy(
   instance: O2Instance,
@@ -16,16 +15,14 @@ export async function runRawStrategy(
   const size = Math.min(limit, RAW_CAP);
 
   try {
-    const data = await instance.queryLogs({
-      sql,
-      startTime,
-      endTime,
-      from,
-      size,
-      trackTotalHits,
-    });
+    const [data, total] = await Promise.all([
+      instance.queryLogs({ sql, startTime, endTime, from, size }),
+      trackTotalHits
+        ? instance.queryLogs({ sql, startTime, endTime, size: 1, trackTotalHits }).then((count) => count.total)
+        : undefined,
+    ]);
 
-    const hasMore = data.total > from + data.hits.length;
+    const hasMore = total === undefined ? data.hits.length === size : total > from + data.hits.length;
 
     return {
       instanceId: instance.id,
@@ -33,7 +30,7 @@ export async function runRawStrategy(
       success: true,
       meta: {
         strategy: "raw",
-        totalLogs: data.total,
+        totalLogs: total ?? data.total,
         timeRangeMs: endTime - startTime,
         queryTimeMs: Date.now() - start,
         truncated: size < limit,

@@ -1,15 +1,15 @@
 import type { O2Instance } from "../client/instance.js";
 import type { Granularity } from "$types";
-import { ERROR_LEVEL_RE } from "./analyzer.js";
-
-const FROM_RE = /\bfrom\b/i;
-const WHERE_RE = /\bwhere\b/i;
-const ORDER_BY_RE = /\border\s+by\b/i;
-const LIMIT_RE = /\blimit\b/i;
-const GROUP_BY_RE = /\bgroup\s+by\b/i;
-const FROM_TABLE_RE = /\bfrom\s+[`"]?(\w+)[`"]?/i;
-
-const LEVEL_FIELD_CANDIDATES = ["level", "severity", "log_level"];
+import {
+  ERROR_LEVEL_RE,
+  FROM_RE,
+  FROM_TABLE_RE,
+  GROUP_BY_RE,
+  LEVEL_FIELD_CANDIDATES,
+  LIMIT_RE,
+  ORDER_BY_RE,
+  WHERE_RE,
+} from "$constants";
 
 export async function rewriteToAggregate(
   sql: string,
@@ -75,7 +75,7 @@ async function buildErrorCountExpr(
 ): Promise<string> {
   const m = sql.match(ERROR_LEVEL_RE);
   if (m) {
-    return `COUNT(CASE WHEN ${m[1]} = '${m[2]}' THEN 1 END)`;
+    return `COUNT(*) FILTER (WHERE ${m[1]} = '${m[2]}')`;
   }
 
   const stream = extractStreamName(sql);
@@ -83,7 +83,7 @@ async function buildErrorCountExpr(
     const fields = await instance.getStreamFields(stream, org);
     const levelField = LEVEL_FIELD_CANDIDATES.find((f) => fields.includes(f));
     if (levelField) {
-      return `COUNT(CASE WHEN ${levelField} = 'error' OR ${levelField} = 'ERROR' THEN 1 END)`;
+      return `COUNT(*) FILTER (WHERE ${levelField} = 'error' OR ${levelField} = 'ERROR')`;
     }
   }
 

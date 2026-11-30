@@ -1,9 +1,6 @@
 import { analyzeSql } from "./analyzer.js";
 import type { QueryIntent, SampleStrategy } from "$types";
-
-const HOUR_MS = 60 * 60 * 1000;
-const SIX_HOURS_MS = 6 * HOUR_MS;
-const SEVEN_DAYS_MS = 7 * 24 * HOUR_MS;
+import { HOUR_MS, SEVEN_DAYS_MS, SIX_HOURS_MS } from "$constants";
 
 export function selectStrategy(
   sql: string,

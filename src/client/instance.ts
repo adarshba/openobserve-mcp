@@ -24,7 +24,7 @@ export class O2Instance {
   }
 
   async queryLogs(query: LogQuery, org?: string): Promise<QueryResult> {
-    const endpoint = `${this.url}/api/${org ?? this.defaultOrg}/_search`;
+    const endpoint = `${this.url}/api/${org ?? this.defaultOrg}/_search?use_cache=false`;
 
     const body = {
       query: {

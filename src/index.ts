@@ -4,8 +4,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { loadConfig, loadConfigFromString } from "./config/loader.js";
 import { createServer } from "./server.js";
 import { shutdownTracing } from "./tracing.js";
-
-const PROGRAM_NAME = "openobserve-mcp";
+import { PROGRAM_NAME } from "$constants";
 
 function getConfigPath(): string {
   const args = process.argv.slice(2);

@@ -43,6 +43,9 @@ jobs:
       - run: npm ci
         if: steps.version_check.outputs.changed == 'true'
 
+      - run: npm run lint
+        if: steps.version_check.outputs.changed == 'true'
+
       - run: npm run typecheck
         if: steps.version_check.outputs.changed == 'true'
 

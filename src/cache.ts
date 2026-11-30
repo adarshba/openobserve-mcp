@@ -1,12 +1,11 @@
 import { LRUCache } from "lru-cache";
 import { createHash } from "node:crypto";
 import type { CachingConfig } from "$types";
+import { MAX_CACHE_ENTRY_BYTES } from "$constants";
 
 export class QueryCache<T extends object> {
   private readonly cache: LRUCache<string, T>;
   private readonly enabled: boolean;
-
-  private static readonly MAX_ENTRY_BYTES = 512 * 1024;
 
   constructor(config: CachingConfig) {
     this.enabled = config.enabled;
@@ -25,7 +24,7 @@ export class QueryCache<T extends object> {
     if (!this.enabled) return;
     try {
       const size = Buffer.byteLength(JSON.stringify(value), "utf-8");
-      if (size > QueryCache.MAX_ENTRY_BYTES) return;
+      if (size > MAX_CACHE_ENTRY_BYTES) return;
     } catch {
       return;
     }

@@ -1,4 +1,20 @@
+import type { z } from "zod";
 import type { StreamFieldInfo, StreamInfo, InstanceQueryResult, QueryResult } from "./query.js";
+
+export type ToolCall = (args: unknown) => Promise<unknown>;
+
+export type Tool = {
+  description: string;
+  inputSchema: z.ZodObject;
+  call: ToolCall;
+};
+
+export type RunScriptResult = {
+  success: boolean;
+  result?: unknown;
+  error?: string;
+  logs: string[];
+};
 
 export type BatchQueryResult = {
   index: number;

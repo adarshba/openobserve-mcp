@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
-import type { ResolvedConfig, SearchLogsResult, GetStreamSchemaResult } from "$types";
+import type { ResolvedConfig, SearchLogsResult, GetStreamSchemaResult, Tool } from "$types";
 import { InstancePool } from "./client/pool.js";
 import { QueryCache } from "./cache.js";
 import {
@@ -20,14 +20,7 @@ import { createGetStreamSchemaHandler } from "./tools/get-stream-schema.js";
 import { createGetLogsAroundHandler } from "./tools/get-logs-around.js";
 import { createRunScriptHandler } from "./tools/run-script.js";
 import { initTracing, withTracing } from "./tracing.js";
-
-const MAX_RESPONSE_BYTES = 1024 * 1024;
-
-type Tool = {
-  description: string;
-  inputSchema: z.ZodObject;
-  call: (args: unknown) => Promise<unknown>;
-};
+import { MAX_RESPONSE_BYTES, SCHEMA_CACHE_TTL_SECONDS } from "$constants";
 
 function safeSerialize(value: unknown): string {
   const text = JSON.stringify(value, null, 2);
@@ -72,7 +65,7 @@ export function createServer(config: ResolvedConfig): McpServer {
 
   const pool = new InstancePool(config.instances);
   const queryCache = new QueryCache<SearchLogsResult>(config.caching);
-  const schemaCache = new QueryCache<GetStreamSchemaResult>({ ...config.caching, ttl: 600 });
+  const schemaCache = new QueryCache<GetStreamSchemaResult>({ ...config.caching, ttl: SCHEMA_CACHE_TTL_SECONDS });
 
   initTracing();
 

@@ -1,8 +1,7 @@
 import type { O2Instance } from "../../client/instance.js";
 import { rewriteToAggregate } from "../rewriter.js";
 import type { Granularity, InstanceQueryResult, TimeBucket } from "$types";
-
-const BUCKET_LIMIT = 500;
+import { BUCKET_LIMIT } from "$constants";
 
 export async function runAggregateStrategy(
   instance: O2Instance,

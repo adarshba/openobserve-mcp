@@ -1,8 +1,4 @@
-const GROUP_BY_RE = /\bgroup\s+by\b/i;
-const AGGREGATE_FN_RE = /\b(count|sum|avg|min|max|histogram)\s*\(/i;
-
-export const ERROR_LEVEL_RE =
-  /\b(level|severity|log_level)\s*=\s*['"]?(error|ERROR|FATAL|fatal)/i;
+import { AGGREGATE_FN_RE, ERROR_LEVEL_RE, GROUP_BY_RE } from "$constants";
 
 export function analyzeSql(sql: string): {
   isAggregate: boolean;

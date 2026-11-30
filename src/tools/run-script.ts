@@ -5,32 +5,16 @@ import {
   shouldInterruptAfterDeadline,
 } from "quickjs-emscripten";
 import type { z } from "zod";
-import type { CodeModeConfig } from "$types";
+import type { CodeModeConfig, RunScriptResult, ToolCall } from "$types";
 import { RunScriptInputSchema } from "$schema";
+import {
+  QUICKJS_INITIAL_PAGES,
+  SCRIPT_MAX_LOG_LINES,
+  SCRIPT_MAX_STACK_BYTES,
+  SCRIPT_PRELUDE,
+  WASM_PAGE_BYTES,
+} from "$constants";
 import { makeSemaphore } from "./batch-query.js";
-
-const MAX_LOG_LINES = 1000;
-const MAX_STACK_BYTES = 64 * 1024;
-const WASM_PAGE_BYTES = 64 * 1024;
-const VARIANT_INITIAL_PAGES = 256;
-
-type ToolCall = (args: unknown) => Promise<unknown>;
-
-type RunScriptResult = {
-  success: boolean;
-  result?: unknown;
-  error?: string;
-  logs: string[];
-};
-
-const prelude = `
-globalThis.o2 = new Proxy({}, {
-  get: (_, name) => name === "then" ? undefined : async (args) => JSON.parse(await __call(String(name), JSON.stringify(args ?? {}))),
-});
-globalThis.console = {
-  log: (...values) => __log(values.map((v) => typeof v === "string" ? v : JSON.stringify(v)).join(" ")),
-};
-`;
 
 function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
@@ -45,13 +29,13 @@ export function createRunScriptHandler(tools: Record<string, ToolCall>, maxConcu
 
   return async (input: z.infer<typeof RunScriptInputSchema>): Promise<RunScriptResult> => {
     const wasmMemory = new WebAssembly.Memory({
-      initial: VARIANT_INITIAL_PAGES,
+      initial: QUICKJS_INITIAL_PAGES,
       maximum: Math.floor(config.memoryLimit / WASM_PAGE_BYTES),
     });
     const quickjs = await newQuickJSWASMModule(newVariant(RELEASE_SYNC, { wasmMemory }));
     const runtime = quickjs.newRuntime();
     runtime.setMemoryLimit(config.memoryLimit);
-    runtime.setMaxStackSize(MAX_STACK_BYTES);
+    runtime.setMaxStackSize(SCRIPT_MAX_STACK_BYTES);
     runtime.setInterruptHandler(shouldInterruptAfterDeadline(Date.now() + config.timeout));
     const vm = runtime.newContext();
 
@@ -60,7 +44,7 @@ export function createRunScriptHandler(tools: Record<string, ToolCall>, maxConcu
     let ended = false;
 
     const log = vm.newFunction("__log", (line) => {
-      if (logs.length < MAX_LOG_LINES) logs.push(vm.getString(line));
+      if (logs.length < SCRIPT_MAX_LOG_LINES) logs.push(vm.getString(line));
     });
     const call = vm.newFunction("__call", (nameHandle, argsHandle) => {
       const name = vm.getString(nameHandle);
@@ -93,7 +77,7 @@ export function createRunScriptHandler(tools: Record<string, ToolCall>, maxConcu
     vm.setProp(vm.global, "__call", call);
 
     try {
-      vm.unwrapResult(vm.evalCode(prelude, "prelude.js"));
+      vm.unwrapResult(vm.evalCode(SCRIPT_PRELUDE, "prelude.js"));
       const script = `(async () => {\n${input.code}\n})().then((value) => JSON.stringify(value) ?? "null")`;
       const settled = vm.resolvePromise(vm.unwrapResult(vm.evalCode(script, "script.js")));
       runtime.executePendingJobs();

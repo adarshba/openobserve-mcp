@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "jsPlugins": ["./lint/plugin.js"],
+  "ignorePatterns": ["dist", "lint"],
+  "rules": {
+    "local/constants-home": "error",
+    "local/types-home": "error"
+  }
+}

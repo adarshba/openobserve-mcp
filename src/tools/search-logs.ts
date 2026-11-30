@@ -29,9 +29,13 @@ export function createSearchLogsHandler(pool: InstancePool, cache: QueryCache<Se
       instanceOffsets = decoded.instanceOffsets;
     }
 
-    const instances = pool.getByIds(input.instances);
+    const ids = input.cursor ? input.instances.filter((id) => Object.hasOwn(instanceOffsets, id)) : input.instances;
+    const instances = pool.getByIds(ids);
+    const unknown: InstanceQueryResult[] = ids
+      .filter((id) => !pool.getById(id))
+      .map((id) => ({ instanceId: id, instanceName: id, success: false, error: `Instance "${id}" not found` }));
     if (instances.length === 0) {
-      return { strategy: "raw", results: [], hasMore: false };
+      return { strategy: "raw", results: unknown, hasMore: false };
     }
 
     const intent = selectStrategy(input.sql, startTime, endTime);
@@ -43,6 +47,7 @@ export function createSearchLogsHandler(pool: InstancePool, cache: QueryCache<Se
           startTime,
           endTime,
           limit,
+          trackTotalHits: input.trackTotalHits,
           offsets: instanceOffsets,
           strategy: intent.kind,
         })
@@ -77,7 +82,7 @@ export function createSearchLogsHandler(pool: InstancePool, cache: QueryCache<Se
             success: false,
             error: String(s.reason),
           },
-    );
+    ).concat(unknown);
 
     let hasMore = false;
     const newOffsets: Record<string, number> = {};

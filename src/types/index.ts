@@ -34,4 +34,7 @@ export type {
   GetLogsAroundResult,
   InstanceStreamsResult,
   SearchLogsResult,
+  ToolCall,
+  Tool,
+  RunScriptResult,
 } from "./tools.js";
