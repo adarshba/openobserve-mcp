@@ -51,5 +51,3 @@ jobs:
 
       - run: npm publish --provenance --access public
         if: steps.version_check.outputs.changed == 'true'
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
