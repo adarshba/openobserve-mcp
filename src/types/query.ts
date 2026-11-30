@@ -5,6 +5,7 @@ export type LogQuery = {
   from?: number;
   size?: number;
   trackTotalHits?: boolean;
+  useCache?: boolean;
 };
 
 export type QueryResult = {

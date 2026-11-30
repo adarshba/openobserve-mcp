@@ -20,6 +20,7 @@ export async function runAggregateStrategy(
       endTime,
       from: 0,
       size: BUCKET_LIMIT,
+      useCache: true,
     });
 
     const buckets: TimeBucket[] = data.hits.map((row) => ({
