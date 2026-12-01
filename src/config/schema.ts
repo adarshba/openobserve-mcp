@@ -25,8 +25,13 @@ export const StreamsResponseSchema = z.object({
   list: z.array(StreamItemSchema).default([]),
 });
 
+export const StreamFieldInfoSchema = z.object({
+  name: z.string(),
+  type: z.string(),
+});
+
 export const StreamSchemaResponseSchema = z.object({
-  schema: z.array(z.object({ name: z.string(), type: z.string() })).default([]),
+  schema: z.array(StreamFieldInfoSchema).default([]),
 });
 
 export const AuthConfigSchema = z.object({
@@ -134,4 +139,145 @@ export const ListStreamsInputSchema = z.object({
 
 export const RunScriptInputSchema = z.object({
   code: z.string().min(1).describe("Body of an async JavaScript function; return a JSON-serialisable value"),
+});
+
+export const QueryResultSchema = z.object({
+  took: z.number(),
+  hits: z.array(z.record(z.string(), z.unknown())),
+  total: z.number(),
+  from: z.number(),
+  size: z.number(),
+  scanSize: z.number(),
+});
+
+export const StreamInfoSchema = z.object({
+  name: z.string(),
+  streamType: z.string(),
+  storageType: z.string(),
+  stats: z.object({
+    docNum: z.number(),
+    storageSize: z.number(),
+  }),
+});
+
+export const GranularitySchema = z.enum(["hour", "day"]);
+
+export const QueryStrategySchema = z.enum(["aggregate", "sample", "raw", "passthrough"]);
+
+export const TimeBucketSchema = z.object({
+  ts: z.string(),
+  count: z.number(),
+  errorCount: z.number(),
+});
+
+export const LogEntrySchema = z.record(z.string(), z.unknown());
+
+export const QueryMetaSchema = z.object({
+  strategy: QueryStrategySchema,
+  granularity: GranularitySchema.optional(),
+  totalLogs: z.number(),
+  timeRangeMs: z.number(),
+  queryTimeMs: z.number(),
+  truncated: z.boolean(),
+});
+
+export const TimelineViewSchema = z.object({
+  type: z.literal("timeline"),
+  buckets: z.array(TimeBucketSchema),
+});
+
+export const SamplesViewSchema = z.object({
+  type: z.literal("samples"),
+  logs: z.array(LogEntrySchema),
+  diversity: z.number(),
+});
+
+export const FullViewSchema = z.object({
+  type: z.literal("full"),
+  logs: z.array(LogEntrySchema),
+  hasMore: z.boolean(),
+});
+
+export const QueryViewSchema = z.discriminatedUnion("type", [TimelineViewSchema, SamplesViewSchema, FullViewSchema]);
+
+export const InstanceQueryResultSchema = z.object({
+  instanceId: z.string(),
+  instanceName: z.string(),
+  success: z.boolean(),
+  meta: QueryMetaSchema.optional(),
+  view: QueryViewSchema.optional(),
+  error: z.string().optional(),
+});
+
+export const SearchLogsResultSchema = z.object({
+  strategy: QueryStrategySchema,
+  results: z.array(InstanceQueryResultSchema),
+  cursor: z.string().optional(),
+  hasMore: z.boolean(),
+});
+
+export const BatchQueryResultSchema = z.object({
+  index: z.number(),
+  instanceId: z.string(),
+  success: z.boolean(),
+  data: QueryResultSchema.optional(),
+  error: z.string().optional(),
+});
+
+export const BatchQueryOutputSchema = z.object({
+  results: z.array(BatchQueryResultSchema),
+});
+
+export const ListInstancesOutputSchema = z.object({
+  instances: z.array(
+    z.object({
+      id: z.string(),
+      name: z.string(),
+      url: z.string(),
+      capabilities: z.array(z.string()),
+      tags: z.array(z.string()),
+    }),
+  ),
+});
+
+export const InstanceStreamsResultSchema = z.object({
+  instanceId: z.string(),
+  instanceName: z.string(),
+  success: z.boolean(),
+  streams: z.array(StreamInfoSchema).optional(),
+  error: z.string().optional(),
+});
+
+export const ListStreamsOutputSchema = z.object({
+  results: z.array(InstanceStreamsResultSchema),
+});
+
+export const StreamSchemaEntrySchema = z.object({
+  stream: z.string(),
+  success: z.boolean(),
+  schema: z.array(StreamFieldInfoSchema).optional(),
+  error: z.string().optional(),
+});
+
+export const GetStreamSchemaResultSchema = z.object({
+  instanceId: z.string(),
+  instanceName: z.string(),
+  schemas: z.array(StreamSchemaEntrySchema),
+});
+
+export const GetLogsAroundResultSchema = z.object({
+  instanceId: z.string(),
+  instanceName: z.string(),
+  success: z.boolean(),
+  logs: z.array(LogEntrySchema).optional(),
+  total: z.number().optional(),
+  took: z.number().optional(),
+  error: z.string().optional(),
+});
+
+export const RunScriptResultSchema = z.object({
+  success: z.boolean(),
+  result: z.unknown().optional(),
+  error: z.string().optional(),
+  logs: z.array(z.string()),
 });

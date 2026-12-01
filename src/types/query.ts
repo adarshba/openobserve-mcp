@@ -1,3 +1,19 @@
+import type { z } from "zod";
+import type {
+  QueryResultSchema,
+  StreamFieldInfoSchema,
+  StreamInfoSchema,
+  GranularitySchema,
+  TimeBucketSchema,
+  LogEntrySchema,
+  QueryMetaSchema,
+  TimelineViewSchema,
+  SamplesViewSchema,
+  FullViewSchema,
+  QueryViewSchema,
+  InstanceQueryResultSchema,
+} from "$schema";
+
 export type LogQuery = {
   sql: string;
   startTime: number;
@@ -8,36 +24,18 @@ export type LogQuery = {
   useCache?: boolean;
 };
 
-export type QueryResult = {
-  took: number;
-  hits: Record<string, unknown>[];
-  total: number;
-  from: number;
-  size: number;
-  scanSize: number;
-};
+export type QueryResult = z.infer<typeof QueryResultSchema>;
 
-export type StreamFieldInfo = {
-  name: string;
-  type: string;
-};
+export type StreamFieldInfo = z.infer<typeof StreamFieldInfoSchema>;
 
-export type StreamInfo = {
-  name: string;
-  streamType: string;
-  storageType: string;
-  stats: {
-    docNum: number;
-    storageSize: number;
-  };
-};
+export type StreamInfo = z.infer<typeof StreamInfoSchema>;
 
 export type PaginationCursor = {
   instanceOffsets: Record<string, number>;
   limit: number;
 };
 
-export type Granularity = "hour" | "day";
+export type Granularity = z.infer<typeof GranularitySchema>;
 
 export type SampleStrategy = "recent" | "diverse" | "errors";
 
@@ -47,47 +45,18 @@ export type QueryIntent =
   | { kind: "raw" }
   | { kind: "passthrough" };
 
-export type TimeBucket = {
-  ts: string;
-  count: number;
-  errorCount: number;
-};
+export type TimeBucket = z.infer<typeof TimeBucketSchema>;
 
-export type LogEntry = Record<string, unknown>;
+export type LogEntry = z.infer<typeof LogEntrySchema>;
 
-export type QueryMeta = {
-  strategy: QueryIntent["kind"];
-  granularity?: Granularity;
-  totalLogs: number;
-  timeRangeMs: number;
-  queryTimeMs: number;
-  truncated: boolean;
-};
+export type QueryMeta = z.infer<typeof QueryMetaSchema>;
 
-export type TimelineView = {
-  type: "timeline";
-  buckets: TimeBucket[];
-};
+export type TimelineView = z.infer<typeof TimelineViewSchema>;
 
-export type SamplesView = {
-  type: "samples";
-  logs: LogEntry[];
-  diversity: number;
-};
+export type SamplesView = z.infer<typeof SamplesViewSchema>;
 
-export type FullView = {
-  type: "full";
-  logs: LogEntry[];
-  hasMore: boolean;
-};
+export type FullView = z.infer<typeof FullViewSchema>;
 
-export type QueryView = TimelineView | SamplesView | FullView;
+export type QueryView = z.infer<typeof QueryViewSchema>;
 
-export type InstanceQueryResult = {
-  instanceId: string;
-  instanceName: string;
-  success: boolean;
-  meta?: QueryMeta;
-  view?: QueryView;
-  error?: string;
-};
+export type InstanceQueryResult = z.infer<typeof InstanceQueryResultSchema>;

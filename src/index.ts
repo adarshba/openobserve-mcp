@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { loadConfig, loadConfigFromString } from "./config/loader.js";
 import { createServer } from "./server.js";
-import { shutdownTracing } from "./tracing.js";
+import { initTracing, shutdownTracing } from "./tracing.js";
 import { PROGRAM_NAME } from "$constants";
 
 function getConfigPath(): string {
@@ -28,9 +28,10 @@ async function main(): Promise<void> {
     }
   }
   
-  const server = createServer(config);
-  const transport = new StdioServerTransport();
-  await server.connect(transport);
+  initTracing();
+  serveStdio(() => createServer(config), {
+    onerror: (err) => console.error(`[${PROGRAM_NAME}]`, err),
+  });
 }
 
 main().catch((err) => {

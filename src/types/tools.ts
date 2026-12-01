@@ -1,63 +1,34 @@
 import type { z } from "zod";
-import type { StreamFieldInfo, StreamInfo, InstanceQueryResult, QueryResult } from "./query.js";
+import type {
+  RunScriptResultSchema,
+  BatchQueryResultSchema,
+  StreamSchemaEntrySchema,
+  GetStreamSchemaResultSchema,
+  GetLogsAroundResultSchema,
+  InstanceStreamsResultSchema,
+  SearchLogsResultSchema,
+} from "$schema";
 
-export type ToolCall = (args: unknown) => Promise<unknown>;
+export type ToolCall = (args: unknown) => Promise<Record<string, unknown>>;
 
 export type Tool = {
+  title: string;
   description: string;
   inputSchema: z.ZodObject;
+  outputSchema: z.ZodObject;
   call: ToolCall;
 };
 
-export type RunScriptResult = {
-  success: boolean;
-  result?: unknown;
-  error?: string;
-  logs: string[];
-};
+export type RunScriptResult = z.infer<typeof RunScriptResultSchema>;
 
-export type BatchQueryResult = {
-  index: number;
-  instanceId: string;
-  success: boolean;
-  data?: QueryResult;
-  error?: string;
-};
+export type BatchQueryResult = z.infer<typeof BatchQueryResultSchema>;
 
-export type StreamSchemaEntry = {
-  stream: string;
-  success: boolean;
-  schema?: StreamFieldInfo[];
-  error?: string;
-};
+export type StreamSchemaEntry = z.infer<typeof StreamSchemaEntrySchema>;
 
-export type GetStreamSchemaResult = {
-  instanceId: string;
-  instanceName: string;
-  schemas: StreamSchemaEntry[];
-};
+export type GetStreamSchemaResult = z.infer<typeof GetStreamSchemaResultSchema>;
 
-export type GetLogsAroundResult = {
-  instanceId: string;
-  instanceName: string;
-  success: boolean;
-  logs?: Record<string, unknown>[];
-  total?: number;
-  took?: number;
-  error?: string;
-};
+export type GetLogsAroundResult = z.infer<typeof GetLogsAroundResultSchema>;
 
-export type InstanceStreamsResult = {
-  instanceId: string;
-  instanceName: string;
-  success: boolean;
-  streams?: StreamInfo[];
-  error?: string;
-};
+export type InstanceStreamsResult = z.infer<typeof InstanceStreamsResultSchema>;
 
-export type SearchLogsResult = {
-  strategy: string;
-  results: InstanceQueryResult[];
-  cursor?: string;
-  hasMore: boolean;
-};
+export type SearchLogsResult = z.infer<typeof SearchLogsResultSchema>;

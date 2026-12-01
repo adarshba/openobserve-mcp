@@ -1,5 +1,13 @@
 export const PROGRAM_NAME = "openobserve-mcp";
 
+export const SERVER_INSTRUCTIONS =
+  "Query OpenObserve logs. To discover data, call list_instances, then list_streams, then get_stream_schema. " +
+  "Use search_logs for one SQL query over a time range; it picks the strategy for you. " +
+  "Use batch_query for several queries at once or for raw rows. " +
+  "Use get_logs_around to see the records around one event.";
+export const CODE_MODE_INSTRUCTIONS =
+  "Prefer run_script to chain many calls or to reduce large results before they reach you.";
+
 export const MAX_RESPONSE_BYTES = 1024 * 1024;
 export const MAX_CACHE_ENTRY_BYTES = 512 * 1024;
 export const SCHEMA_CACHE_TTL_SECONDS = 600;
